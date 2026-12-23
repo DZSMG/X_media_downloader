@@ -1,24 +1,24 @@
 # X Media Downloader
 
+**English** · [简体中文](README.zh-CN.md)
+
 A small tool I built for personal use.
 
-一个自用的小工具。
+[Open the app](https://dzsmg.github.io/X_media_downloader/)
 
-[在线使用](https://dzsmg.github.io/X_media_downloader/)
+Paste a public X or Twitter post link to download images and videos or turn a video into a GIF or sticker. You can also compress a GIF from your device.
 
-粘贴公开的 X 或 Twitter 帖子链接，即可下载图片和视频，或将视频转成 GIF 和贴纸。也可以直接压缩本地 GIF。
+FxTwitter and VxTwitter can see the username in the link, the post ID, and your IP address. Your browser fetches media directly and keeps local files on your device. If a download fails, try opening the original file.
 
-解析服务 FxTwitter 和 VxTwitter 可见用户名、帖子 ID 和 IP 地址。浏览器直接获取媒体，本地文件不会上传。读取失败时可尝试打开原件。
+## Run locally
 
-## 本地运行
-
-使用 Node.js 22.12+ 和 npm。
+Use Node.js 22.12+ and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-运行 `npm test` 执行单元测试。推送至 `main` 后，GitHub Actions 验证并部署到 GitHub Pages。
+Run `npm test` for unit tests. On pushes to `main`, GitHub Actions checks the build and deploys it to GitHub Pages.
 
-[Chromium 和 WebKit 测试记录](tests/RESULTS.md) · [第三方依赖与许可](public/THIRD_PARTY_NOTICES.md)
+[Chromium and WebKit test results](tests/RESULTS.md) · [Third-party notices](public/THIRD_PARTY_NOTICES.md)
