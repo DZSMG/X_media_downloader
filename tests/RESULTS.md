@@ -1,6 +1,12 @@
 # 本地验证记录
 
-[COMPUTED] 2026-12-23，Windows，Node 22.24.0，子路径 /x-media-downloader/。npm run lint、npm run build 成功。npm test 39 通过，0 失败。npm run e2e 56 通过，0 失败。测试样本不含用户帖子，构建产物仅含入口、脚本、样式、Worker、本地 WASM 解码器和许可声明。
+[COMPUTED] 2026-12-23，Windows，Node 22.24.0，子路径 /X_media_downloader/。npm run lint、npm run build 成功。npm test 39 通过，0 失败。npm run e2e 56 通过，0 失败。测试样本不含用户帖子，构建产物仅含入口、脚本、样式、Worker、本地 WASM 解码器和许可声明。
+
+## P7 发布验证
+
+[COMPUTED] 2026-12-23，实际子路径 /X_media_downloader/。首轮 [Linux 验证](https://github.com/DZSMG/X_media_downloader/actions/runs/51239481084) 有 3 项失败，发布自动跳过。WebKit 两个视口的动画缺少画面变化，Chromium 窄屏极短视频的首帧颜色偏离预期。增加首帧就绪等待，对透明首帧重试，对原生取帧结果完全一致的多帧视频使用本地解码器复核。保留原测试断言。在本地 Chromium 人为让原生绘制连续 24 帧纯红，复核输出的 24 个采样行均不同。Windows 本地完整回归 39 + 56 项通过。
+
+[COMPUTED] [云端修复验证](https://github.com/DZSMG/X_media_downloader/actions/runs/51239993601) 对 87518e7 执行 npm ci、lint、39 项单测、构建及 56 项浏览器测试，全部通过后发布至 [GitHub Pages](https://dzsmg.github.io/X_media_downloader/)。线上 Chromium 与 Windows WebKit 的首页及刷新均为 HTTP 200，脚本、样式、GIF Worker、备用解码 Worker 与 WASM 均加载成功。两端本地合成 GIF 方裁压缩均输出 43,022 字节，空载和压缩均未观察到第三方请求。解析仅访问约定 API 与媒体域名。普通视频四档为 10368、2176、832 和 256 kbps。未发现页面脚本异常。原生预览和转换分开判定，Windows WebKit 未验证成功播放。移动尺寸为模拟，尚待真机复测。
 
 ## P3.2 粘贴到下载按钮可用
 
@@ -37,7 +43,9 @@
 | 本地 Chromium，普通视频 390 px | 主 200 | 可播放 | 原档超过 15 MB | 未单独测 | 原档保留直链，切到 2176 kbps 成功保存 7,415,986 字节 |
 | 本地 Windows WebKit，普通视频桌面 | 人为中断主请求，真实备用 200 | 1920 × 1080，30.58 秒 | 30,295,315 | 未单独测 | 备用接口提供一个 MP4，摘要匹配 |
 | 本地多图、纯文本 | 待测 | 待测 | 待测 | 待测 | 待测 |
-| Pages 全部                     | 未发布                       | 未测               | 未测   | 未测        | 未测                                              |
+| Pages Chromium 桌面，动图 | 自动解析 | 720 × 720 | 35,690 | GIF 转换通过 | GIF 688,825，贴纸 352,943，MP4 文件头和字节数通过 |
+| Pages Chromium 桌面，视频 | 主备均 200 | 1920 × 1080 | 30,295,315 | 832 kbps 转换通过 | 原档 MP4 文件头和字节数通过，GIF 480 × 270，1,099,763 字节 |
+| Pages Windows WebKit 390 px，动图 | 人为中断主请求，真实备用源 | 原生尺寸 0 × 0 | 35,690 | 本地备用解码通过 | GIF 439,805，贴纸 351,969，MP4 文件头和字节数通过 |
 
 [COMPUTED] 主接口读取 tweet.media.all，备用读取 media_extended。该动图的备用 duration_millis 为 0，实际时长由媒体解码确定。普通 GIF 桌面 480 方形、窄屏 360 方形，均为 10 帧。贴纸 512 方形、8 帧。输出均为 960 ms、无限循环。Chromium 的 Standard 500 KB 将桌面输出压至 317,566 字节，窄屏输出已经达标，保留 442,718 字节。Windows WebKit 的 Standard 500 KB 将桌面输出压至 320,175 字节，窄屏输出保留 439,805 字节。原件使用下载文件与直接读取字节的 SHA-256 摘要比较，未保存实际帖子链接或媒体。
 
