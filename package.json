@@ -1,0 +1,35 @@
+{
+  "name": "x-media-downloader",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "stress": "node tests/stress.mjs"
+  },
+  "dependencies": {
+    "@enaium/openh264-kmp": "1.0.1-fixed.2.7.0",
+    "gifenc": "^1.0.3",
+    "gifuct-js": "^2.1.2",
+    "mp4box": "2.6.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
