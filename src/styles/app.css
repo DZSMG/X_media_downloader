@@ -387,6 +387,31 @@ select {
   opacity: 0;
   cursor: pointer;
 }
+.source-meta {
+  margin-top: var(--xs);
+  font-variant-numeric: tabular-nums;
+}
+.projection {
+  display: grid;
+  gap: var(--xs);
+  border-radius: var(--radius);
+  padding: var(--l);
+  background: var(--wash);
+  font-variant-numeric: tabular-nums;
+}
+.projection > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s);
+  font-weight: 500;
+}
+.projection strong {
+  margin: 0;
+  letter-spacing: normal;
+  color: var(--green);
+  font-size: 16px;
+}
 .expanded .drop {
   padding: var(--l);
   gap: var(--xs);

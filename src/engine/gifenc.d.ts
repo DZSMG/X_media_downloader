@@ -15,6 +15,7 @@ declare module "gifenc" {
         repeat: number;
         delay: number;
         transparent: boolean;
+        colorDepth: number;
         transparentIndex: number;
         dispose: number;
       },

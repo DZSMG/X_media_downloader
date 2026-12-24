@@ -344,6 +344,12 @@ export default function Download() {
                     }}
                   />
                 )}
+                {format === "GIF" && (
+                  <small>
+                    GIF keeps all frames at the selected resolution. MP4 can
+                    reuse moving regions across frames, so it’s usually smaller.
+                  </small>
+                )}
                 {item.variants.length > 1 && (
                   <label>
                     Quality

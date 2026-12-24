@@ -1,15 +1,17 @@
 import type { Job } from "./gif.worker";
+import type { Info } from "./plan";
 import { Failure } from "../media/failure";
 type FrameProgress = { done: number; total: number; attempt: number };
 type Reply = {
+  info?: Info;
   blob?: Blob;
   retry?: boolean;
   error?: string;
   progress?: FrameProgress;
 };
-export async function withWorker(
+export async function withWorker<T>(
   signal: AbortSignal,
-  run: (send: (job: Job) => Promise<Reply>) => Promise<Blob>,
+  run: (send: (job: Job) => Promise<Reply>) => Promise<T>,
   report?: (progress: FrameProgress) => void,
 ) {
   signal.throwIfAborted();
@@ -29,7 +31,7 @@ export async function withWorker(
             done();
             reject(Error("encode"));
           }
-          const timer = setTimeout(() => {
+          function timeout() {
             done();
             reject(
               new Failure(
@@ -37,11 +39,14 @@ export async function withWorker(
                 "GIF processing timed out. Try a smaller file or lower quality.",
               ),
             );
-          }, 120000);
+          }
+          let timer = setTimeout(timeout, 120000);
           signal.addEventListener("abort", fail);
           worker.onerror = fail;
           worker.onmessage = ({ data }: MessageEvent<Reply>) => {
             if (data.progress) {
+              clearTimeout(timer);
+              timer = setTimeout(timeout, 120000);
               report?.(data.progress);
               return;
             }
@@ -59,20 +64,25 @@ export async function withWorker(
     worker.terminate();
   }
 }
+export function analyzeGif(file: Blob, small: boolean, signal: AbortSignal) {
+  return withWorker(
+    signal,
+    async (send) => (await send({ type: "analyze", file, small })).info!,
+  );
+}
 export function processGif(
   file: Blob,
   small: boolean,
   signal: AbortSignal,
   max: number | null = null,
   square = false,
-  validate = false,
+  fps = 0,
   report?: (progress: FrameProgress) => void,
 ) {
   return withWorker(
     signal,
     async (send) =>
-      (await send({ type: "compress", file, small, max, square, validate }))
-        .blob!,
+      (await send({ type: "compress", file, small, max, square, fps })).blob!,
     report,
   );
 }

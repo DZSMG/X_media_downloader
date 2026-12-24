@@ -8,7 +8,7 @@ export type AnimationJob = { file: Blob; small: boolean };
 async function animation({ file, small }: AnimationJob) {
   const source = openAvc(await file.arrayBuffer(), await init(wasm));
   const { w, h, count } = source;
-  const writer = encoder();
+  const writer = encoder(true);
   const parts: Blob[] = [];
   let size = 0;
   const limit = small ? 64000000 : 192000000;

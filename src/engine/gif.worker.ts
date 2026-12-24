@@ -1,13 +1,14 @@
 import { encoder } from "./encode";
-import { compress } from "./compress";
+import { analyze, compress } from "./compress";
 export type Job =
+  | { type: "analyze"; file: Blob; small: boolean }
   | {
       type: "compress";
       file: Blob;
       small: boolean;
       max: number | null;
       square: boolean;
-      validate: boolean;
+      fps: number;
     }
   | {
       type: "frame";
@@ -22,14 +23,16 @@ export type Job =
 let writer: ReturnType<typeof encoder>;
 self.onmessage = async ({ data: j }: MessageEvent<Job>) => {
   try {
-    if (j.type === "compress") {
+    if (j.type === "analyze") {
+      self.postMessage({ info: await analyze(j.file, j.small) });
+    } else if (j.type === "compress") {
       self.postMessage({
         blob: await compress(
           j.file,
           j.small,
           j.max,
           j.square,
-          j.validate,
+          j.fps,
           (done, total, attempt) =>
             self.postMessage({ progress: { done, total, attempt } }),
         ),
@@ -50,7 +53,7 @@ self.onmessage = async ({ data: j }: MessageEvent<Job>) => {
             ? "memory"
             : e instanceof Error && ["memory", "cannot-fit"].includes(e.message)
               ? e.message
-              : j.type === "compress"
+              : j.type !== "frame"
                 ? "bad-file"
                 : "encode",
     });
