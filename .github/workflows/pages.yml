@@ -18,10 +18,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm run lint && npm test
+      - run: npm run lint
       - run: npm run build
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run e2e
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

@@ -29,6 +29,12 @@ export function encoder() {
       });
       return gif.bytesView().length;
     },
+    // Drain only the byte stream. The encoder retains the GIF header state.
+    takeChunk() {
+      const chunk = new Blob([gif.bytesView() as Uint8Array<ArrayBuffer>]);
+      gif.stream.reset();
+      return chunk;
+    },
     finish() {
       gif.finish();
       return new Blob([gif.bytes()], { type: "image/gif" });

@@ -2,7 +2,13 @@ export class Failure extends Error {
   readonly detail: string;
   constructor(
     code:
-      "direct" | "lookup" | "unavailable" | "decode" | "encode" | "bad-file",
+      | "direct"
+      | "lookup"
+      | "unavailable"
+      | "decode"
+      | "encode"
+      | "bad-file"
+      | "memory",
     detail: string,
   ) {
     super(code);

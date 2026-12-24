@@ -5,6 +5,7 @@ declare module "gifenc" {
     palette: number[][],
   ): Uint8Array;
   export function GIFEncoder(): {
+    stream: { reset(): void };
     writeFrame(
       pixels: Uint8Array,
       w: number,

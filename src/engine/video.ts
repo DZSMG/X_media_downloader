@@ -1,5 +1,5 @@
 import { withWorker } from "./client";
-import { softwareVideo } from "./software";
+import { fullAnimation, softwareVideo } from "./software";
 import { Failure } from "../media/failure";
 function wait(
   video: HTMLVideoElement,
@@ -106,6 +106,10 @@ export async function convert(
   encoding: (done: number, total: number, attempt: number) => void,
 ) {
   signal.throwIfAborted();
+  if (!seconds)
+    return fullAnimation(blob, small, signal, (done, total) =>
+      encoding(done, total, 1),
+    );
   const source = await openVideo(blob, signal);
   const native = "native" in source;
   let frozen = false;
@@ -135,30 +139,24 @@ export async function convert(
       const { duration, w, h } = source;
       if (!Number.isFinite(duration) || duration <= 0 || !w || !h)
         throw Error("decode");
-      const d = Math.min(duration, seconds || (small ? 4 : 5)),
+      const d = Math.min(duration, seconds),
         side = Math.min(w, h);
       const canvas = document.createElement("canvas");
-      const width = seconds ? 512 : Math.min(w, small ? 360 : 480);
-      const height = seconds ? 512 : Math.max(1, Math.round((h * width) / w));
-      if (width * height > 4_000_000 || height > 65535) throw Error("memory");
+      const width = 512,
+        height = 512;
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
       return await withWorker(signal, async (send) => {
         let attempt = 0;
-        for (const [fps, colors] of seconds
-          ? [
-              [10, 128],
-              [8, 64],
-              [6, 48],
-              [4, 32],
-              [3, 16],
-            ]
-          : [[10, 256]]) {
-          const n = Math.min(
-            seconds ? Infinity : small ? 16 : 24,
-            Math.ceil(d * fps),
-          );
+        for (const [fps, colors] of [
+          [10, 128],
+          [8, 64],
+          [6, 48],
+          [4, 32],
+          [3, 16],
+        ]) {
+          const n = Math.ceil(d * fps);
           attempt++;
           let firstFrame: Uint8ClampedArray | undefined;
           frozen = "native" in source && n > 1;
@@ -174,15 +172,13 @@ export async function convert(
                 throw e;
               throw Error("decode");
             });
-            const cropW = seconds ? side : w,
-              cropH = seconds ? side : h;
             function draw() {
               ctx.drawImage(
                 video,
-                (w - cropW) / 2,
-                (h - cropH) / 2,
-                cropW,
-                cropH,
+                (w - side) / 2,
+                (h - side) / 2,
+                side,
+                side,
                 0,
                 0,
                 width,
@@ -219,12 +215,10 @@ export async function convert(
               colors,
               first: !i,
               last: i === n - 1,
-              sticker: !!seconds,
             });
             if (reply.retry) break;
             encoding(i + 1, n, attempt);
-            if (reply.blob && (!seconds || reply.blob.size < 500000))
-              return reply.blob;
+            if (reply.blob && reply.blob.size < 500000) return reply.blob;
           }
         }
         throw Error("cannot-fit");

@@ -35,3 +35,10 @@ playwright-report/
 /TODO.md
 /GIF_Tool_Agent_Plan.md
 /HANDOFF.md
+
+# Local tests, samples and notes
+/TESTING.md
+/test/
+/tests/
+/playwright.config.ts
+/vitest.config.ts

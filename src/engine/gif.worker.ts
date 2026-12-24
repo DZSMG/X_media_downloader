@@ -18,7 +18,6 @@ export type Job =
       colors: number;
       delay: number;
       last: boolean;
-      sticker: boolean;
     };
 let writer: ReturnType<typeof encoder>;
 self.onmessage = async ({ data: j }: MessageEvent<Job>) => {
@@ -38,7 +37,7 @@ self.onmessage = async ({ data: j }: MessageEvent<Job>) => {
     } else {
       if (j.first) writer = encoder();
       const size = writer.frame(j.pixels, j.w, j.h, j.colors, j.delay);
-      if (j.sticker && size >= 499999) self.postMessage({ retry: true });
+      if (size >= 499999) self.postMessage({ retry: true });
       else self.postMessage({ blob: j.last ? writer.finish() : undefined });
     }
   } catch (e) {

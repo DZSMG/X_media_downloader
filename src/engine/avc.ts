@@ -78,25 +78,36 @@ export function openAvc(buffer: ArrayBuffer, api: Decoder) {
   const headers = [...avc.SPS, ...avc.PPS].map((unit) => unit.data);
   // Decode in file order, map output frames in presentation order (including B frames).
   const times = samples.map((s) => s.cts).sort((a, b) => a - b);
-  const { timescale } = track;
-  const duration = track.duration / timescale;
+  const { timescale, duration: durationTicks } = track;
+  // A leading decode offset can extend the media track past its playback edit.
+  const edit = track.edits?.length === 1 ? track.edits[0] : undefined;
+  const duration =
+    edit &&
+    edit.media_time === times[0] &&
+    edit.media_rate_integer === 1 &&
+    edit.media_rate_fraction === 0 &&
+    edit.segment_duration > 0 &&
+    edit.segment_duration / track.movie_timescale >
+      (times[times.length - 1] - times[0]) / timescale
+      ? edit.segment_duration / track.movie_timescale
+      : durationTicks / timescale;
   check(
     w > 0 && h > 0 && duration > 0 && Number.isFinite(duration) && times.length,
   );
   let handle = 0,
     input = 0,
     output = -1;
-  function frame(time: number) {
-    const timestamp = times[0] + time * timescale;
-    if (!handle || time === 0) {
+  function decode(index: number) {
+    check(index >= 0 && index < times.length);
+    if (!handle || index === 0) {
       if (handle) api.decoderDestroy(handle);
       handle = api.decoderCreate();
       check(handle);
       input = 0;
       output = -1;
     }
-    if (output >= 0 && !(times[output + 1] <= timestamp)) return;
-    while (output < 0 || times[output + 1] <= timestamp) {
+    check(index > output);
+    while (output < index) {
       const sample = samples[input];
       let code: number;
       if (sample) {
@@ -118,5 +129,22 @@ export function openAvc(buffer: ArrayBuffer, api: Decoder) {
     }
     return rgba(api.frameBlob(handle), w, h);
   }
-  return { w, h, duration, frame };
+  function frame(time: number) {
+    const timestamp = times[0] + time * timescale;
+    let index = time === 0 ? 0 : Math.max(0, output);
+    while (times[index + 1] <= timestamp) index++;
+    if (time !== 0 && index === output) return;
+    return decode(index);
+  }
+  // Round presentation boundaries rather than individual delays to avoid drift.
+  function boundary(index: number) {
+    if (index === times.length) return Math.round(duration * 100);
+    return Math.round(((times[index] - times[0]) * 100) / timescale);
+  }
+  function delay(index: number) {
+    const ticks = boundary(index + 1) - boundary(index);
+    check(Number.isInteger(ticks) && ticks >= 0 && ticks <= 65535);
+    return ticks * 10;
+  }
+  return { w, h, duration, frame, decode, delay, count: times.length };
 }
